@@ -20,6 +20,10 @@ GOARCH_arm64 := arm64
 GOARCH_x86_64 := amd64
 GOOS_macosx := darwin
 GOOS_iphoneos := ios
+GOOS_iphonesimulator := ios
+SIMULATOR_SUFFIX_iphonesimulator := -simulator
+TRIPLE_ARCH_arm64 := arm64
+TRIPLE_ARCH_x86_64 := x86_64
 
 build: $(DESTDIR)/libwg-go.a
 version-header: $(DESTDIR)/wireguard-go-version.h
@@ -35,8 +39,8 @@ $(GOROOT)/.prepared:
 
 define libwg-go-a
 $(BUILDDIR)/libwg-go-$(1).a: export CGO_ENABLED := 1
-$(BUILDDIR)/libwg-go-$(1).a: export CGO_CFLAGS := $(CFLAGS_PREFIX) $(ARCH)
-$(BUILDDIR)/libwg-go-$(1).a: export CGO_LDFLAGS := $(CFLAGS_PREFIX) $(ARCH)
+$(BUILDDIR)/libwg-go-$(1).a: export CGO_CFLAGS := $(CFLAGS_PREFIX) $(ARCH) $(if $(SIMULATOR_SUFFIX_$(PLATFORM_NAME)),-target $(TRIPLE_ARCH_$(1))-apple-ios$(IPHONEOS_DEPLOYMENT_TARGET)-simulator,)
+$(BUILDDIR)/libwg-go-$(1).a: export CGO_LDFLAGS := $(CFLAGS_PREFIX) $(ARCH) $(if $(SIMULATOR_SUFFIX_$(PLATFORM_NAME)),-target $(TRIPLE_ARCH_$(1))-apple-ios$(IPHONEOS_DEPLOYMENT_TARGET)-simulator,)
 $(BUILDDIR)/libwg-go-$(1).a: export GOOS := $(GOOS_$(PLATFORM_NAME))
 $(BUILDDIR)/libwg-go-$(1).a: export GOARCH := $(GOARCH_$(1))
 $(BUILDDIR)/libwg-go-$(1).a: $(GOROOT)/.prepared go.mod
